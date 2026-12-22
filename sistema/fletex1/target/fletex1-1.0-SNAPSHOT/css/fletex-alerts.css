@@ -1,0 +1,37 @@
+/* ============================================================
+   FLETEX - Alertas globales
+   Los mensajes de exito deben ser siempre verdes con texto blanco.
+   Este archivo se carga al final para evitar que otros estilos del
+   tema vuelvan a aplicar fondos amarillos o colores con poco contraste.
+   ============================================================ */
+
+html body .alert.alert-success,
+html body div.alert.alert-success,
+html body .content-wrapper .alert.alert-success,
+html body .modal .alert.alert-success {
+    background-color: #198754 !important;
+    background-image: none !important;
+    border-color: #157347 !important;
+    border-left: 4px solid #0f5132 !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 12px rgba(25, 135, 84, 0.16) !important;
+}
+
+html body .alert.alert-success *,
+html body .alert.alert-success .close,
+html body .alert.alert-success a,
+html body .alert.alert-success strong,
+html body .alert.alert-success i,
+html body .alert.alert-success span {
+    color: #ffffff !important;
+}
+
+html body .alert.alert-success .close {
+    opacity: .9 !important;
+    text-shadow: none !important;
+}
+
+html body .alert.alert-success .close:hover,
+html body .alert.alert-success .close:focus {
+    opacity: 1 !important;
+}

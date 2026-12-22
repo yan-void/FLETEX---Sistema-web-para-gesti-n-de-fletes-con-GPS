@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="chofer_informe_servicios" language="java" pageWidth="842" pageHeight="595" orientation="Landscape" columnWidth="802" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20">
+<parameter name="LOGO_ISOTIPO" class="java.lang.String"/><parameter name="LOGO_HORIZONTAL" class="java.lang.String"/>
+    <parameter name="DESDE" class="java.sql.Date"/>
+    <parameter name="HASTA" class="java.sql.Date"/>
+    <parameter name="ID_CHOFER" class="java.lang.Integer"/>
+    <parameter name="ESTADO" class="java.lang.Integer"/>
+    <parameter name="VEHICULO" class="java.lang.Integer"/>
+    <parameter name="ORIGEN" class="java.lang.Integer"/>
+    <parameter name="DESTINO" class="java.lang.Integer"/>
+    <parameter name="CHOFER_NOMBRE" class="java.lang.String"/>
+    <parameter name="FILTROS" class="java.lang.String"/>
+    <queryString language="SQL"><![CDATA[
+SELECT p.id_pedido,
+       p.fecha_hora_envio AS fecha,
+       ep.nombre_estado AS estado,
+       uc.nombre||' '||uc.apellido AS cliente,
+       COALESCE(m.nombre_marca||' '||md.nombre_modelo||' - '||v.chapa,'-') AS vehiculo,
+       co.nombre_ciudad AS origen,
+       cd.nombre_ciudad AS destino,
+       COALESCE(p.precio_estimado,0) AS total
+FROM pedidos p
+JOIN estados_pedido ep ON ep.id_estado_pedido=p.id_estado_pedido
+JOIN usuarios uc ON uc.id_usuario=p.id_cliente
+JOIN ciudades co ON co.id_ciudad=p.origen_ciudad
+JOIN ciudades cd ON cd.id_ciudad=p.destino_ciudad
+LEFT JOIN vehiculos v ON v.id_vehiculo=p.id_vehiculo
+LEFT JOIN marcas_vehiculo m ON m.id_marca=v.id_marca
+LEFT JOIN modelos_vehiculo md ON md.id_modelo=v.id_modelo
+WHERE p.id_chofer=$P{ID_CHOFER}
+  AND p.fecha_hora_envio::date BETWEEN $P{DESDE} AND $P{HASTA}
+  AND (CAST($P{ESTADO} AS INTEGER) IS NULL OR p.id_estado_pedido=$P{ESTADO})
+  AND (CAST($P{VEHICULO} AS INTEGER) IS NULL OR p.id_vehiculo=$P{VEHICULO})
+  AND (CAST($P{ORIGEN} AS INTEGER) IS NULL OR p.origen_ciudad=$P{ORIGEN})
+  AND (CAST($P{DESTINO} AS INTEGER) IS NULL OR p.destino_ciudad=$P{DESTINO})
+ORDER BY p.fecha_hora_envio DESC
+    ]]></queryString>
+    <field name="id_pedido" class="java.lang.Integer"/>
+    <field name="fecha" class="java.sql.Timestamp"/>
+    <field name="estado" class="java.lang.String"/>
+    <field name="cliente" class="java.lang.String"/>
+    <field name="vehiculo" class="java.lang.String"/>
+    <field name="origen" class="java.lang.String"/>
+    <field name="destino" class="java.lang.String"/>
+    <field name="total" class="java.math.BigDecimal"/>
+    <variable name="COUNT_PAGADOS" class="java.lang.Integer" calculation="Sum"><variableExpression><![CDATA["PAGADO".equals($F{estado}) ? Integer.valueOf(1) : Integer.valueOf(0)]]></variableExpression></variable>
+    <variable name="COUNT_CANCELADOS" class="java.lang.Integer" calculation="Sum"><variableExpression><![CDATA["CANCELADO".equals($F{estado}) ? Integer.valueOf(1) : Integer.valueOf(0)]]></variableExpression></variable>
+    <variable name="SUM_PAGADO" class="java.math.BigDecimal" calculation="Sum"><variableExpression><![CDATA[("PAGADO".equals($F{estado}) && $F{total} != null) ? $F{total} : java.math.BigDecimal.ZERO]]></variableExpression></variable>
+    <title><band height="136"><rectangle radius="14"><reportElement x="0" y="0" width="802" height="82" backcolor="#191919" mode="Opaque"/></rectangle>
+        <image onErrorType="Blank"><reportElement x="748" y="8" width="42" height="42"/><imageExpression><![CDATA[$P{LOGO_ISOTIPO}]]></imageExpression></image>
+        <staticText><reportElement x="24" y="14" width="360" height="16" forecolor="#FFC107"/><textElement><font size="9" isBold="true"/></textElement><text><![CDATA[FLETEX | INFORMES DEL CHOFER]]></text></staticText>
+        <staticText><reportElement x="24" y="38" width="500" height="28" forecolor="#FFFFFF"/><textElement><font size="20" isBold="true"/></textElement><text><![CDATA[MIS SERVICIOS Y ENVÍOS]]></text></staticText>
+        <staticText><reportElement x="515" y="22" width="260" height="36" forecolor="#D6D6D6"/><textElement textAlignment="Right"><font size="9"/></textElement><text><![CDATA[Actividad de transporte asignada al chofer según los parámetros seleccionados]]></text></staticText>
+        <textField><reportElement x="0" y="91" width="390" height="17"/><textElement><font size="9" isBold="true"/></textElement><textFieldExpression><![CDATA["Chofer: " + $P{CHOFER_NOMBRE}]]></textFieldExpression></textField>
+        <textField><reportElement x="412" y="91" width="390" height="17"/><textElement textAlignment="Right"><font size="9" isBold="true"/></textElement><textFieldExpression><![CDATA["Periodo: " + new java.text.SimpleDateFormat("dd/MM/yyyy").format($P{DESDE}) + " al " + new java.text.SimpleDateFormat("dd/MM/yyyy").format($P{HASTA})]]></textFieldExpression></textField>
+        <textField isBlankWhenNull="true"><reportElement x="0" y="112" width="802" height="17" forecolor="#686868"/><textElement><font size="8"/></textElement><textFieldExpression><![CDATA[$P{FILTROS}]]></textFieldExpression></textField>
+        <line><reportElement x="0" y="133" width="802" height="2" forecolor="#FFC107"/></line>
+    </band></title>
+    <columnHeader><band height="31">
+        <rectangle><reportElement x="0" y="0" width="802" height="31" backcolor="#252525" mode="Opaque"/></rectangle>
+        <staticText><reportElement x="0" y="0" width="50" height="31" forecolor="#FFFFFF"/><textElement textAlignment="Center" verticalAlignment="Middle"><font size="7" isBold="true"/></textElement><text><![CDATA[PEDIDO]]></text></staticText>
+        <staticText><reportElement x="50" y="0" width="96" height="31" forecolor="#FFFFFF"/><textElement textAlignment="Center" verticalAlignment="Middle"><font size="7" isBold="true"/></textElement><text><![CDATA[FECHA]]></text></staticText>
+        <staticText><reportElement x="146" y="0" width="88" height="31" forecolor="#FFFFFF"/><textElement textAlignment="Center" verticalAlignment="Middle"><font size="7" isBold="true"/></textElement><text><![CDATA[ESTADO]]></text></staticText>
+        <staticText><reportElement x="234" y="0" width="120" height="31" forecolor="#FFFFFF"/><textElement textAlignment="Center" verticalAlignment="Middle"><font size="7" isBold="true"/></textElement><text><![CDATA[CLIENTE]]></text></staticText>
+        <staticText><reportElement x="354" y="0" width="140" height="31" forecolor="#FFFFFF"/><textElement textAlignment="Center" verticalAlignment="Middle"><font size="7" isBold="true"/></textElement><text><![CDATA[VEHÍCULO]]></text></staticText>
+        <staticText><reportElement x="494" y="0" width="92" height="31" forecolor="#FFFFFF"/><textElement textAlignment="Center" verticalAlignment="Middle"><font size="7" isBold="true"/></textElement><text><![CDATA[ORIGEN]]></text></staticText>
+        <staticText><reportElement x="586" y="0" width="92" height="31" forecolor="#FFFFFF"/><textElement textAlignment="Center" verticalAlignment="Middle"><font size="7" isBold="true"/></textElement><text><![CDATA[DESTINO]]></text></staticText>
+        <staticText><reportElement x="678" y="0" width="124" height="31" forecolor="#FFC107"/><textElement textAlignment="Center" verticalAlignment="Middle"><font size="7" isBold="true"/></textElement><text><![CDATA[VALOR SERVICIO GS.]]></text></staticText>
+    </band></columnHeader>
+    <detail><band height="28">
+        <textField><reportElement x="2" y="0" width="46" height="27"/><textElement textAlignment="Center" verticalAlignment="Middle"><font size="7"/></textElement><textFieldExpression><![CDATA[$F{id_pedido}]]></textFieldExpression></textField>
+        <textField pattern="dd/MM/yyyy HH:mm"><reportElement x="52" y="0" width="92" height="27"/><textElement textAlignment="Center" verticalAlignment="Middle"><font size="7"/></textElement><textFieldExpression><![CDATA[$F{fecha}]]></textFieldExpression></textField>
+        <textField isBlankWhenNull="true"><reportElement x="148" y="0" width="84" height="27"/><textElement textAlignment="Center" verticalAlignment="Middle"><font size="7" isBold="true"/></textElement><textFieldExpression><![CDATA[$F{estado}]]></textFieldExpression></textField>
+        <textField isBlankWhenNull="true"><reportElement x="236" y="0" width="116" height="27"/><textElement textAlignment="Center" verticalAlignment="Middle"><font size="7"/></textElement><textFieldExpression><![CDATA[$F{cliente}]]></textFieldExpression></textField>
+        <textField isBlankWhenNull="true"><reportElement x="356" y="0" width="136" height="27"/><textElement textAlignment="Center" verticalAlignment="Middle"><font size="7"/></textElement><textFieldExpression><![CDATA[$F{vehiculo}]]></textFieldExpression></textField>
+        <textField isBlankWhenNull="true"><reportElement x="496" y="0" width="88" height="27"/><textElement textAlignment="Center" verticalAlignment="Middle"><font size="7"/></textElement><textFieldExpression><![CDATA[$F{origen}]]></textFieldExpression></textField>
+        <textField isBlankWhenNull="true"><reportElement x="588" y="0" width="88" height="27"/><textElement textAlignment="Center" verticalAlignment="Middle"><font size="7"/></textElement><textFieldExpression><![CDATA[$F{destino}]]></textFieldExpression></textField>
+        <textField pattern="#,##0"><reportElement x="680" y="0" width="120" height="27"/><textElement textAlignment="Right" verticalAlignment="Middle"><font size="8" isBold="true"/></textElement><textFieldExpression><![CDATA[$F{total}]]></textFieldExpression></textField>
+        <line><reportElement x="0" y="27" width="802" height="1" forecolor="#E7E7E7"/></line>
+    </band></detail>
+    <pageFooter><band height="25"><staticText><reportElement x="0" y="5" width="350" height="16" forecolor="#777777"/><textElement><font size="8"/></textElement><text><![CDATA[FLETEX · Informe personal del chofer]]></text></staticText><textField><reportElement x="650" y="5" width="152" height="16"/><textElement textAlignment="Right"><font size="8"/></textElement><textFieldExpression><![CDATA["Página " + $V{PAGE_NUMBER}]]></textFieldExpression></textField></band></pageFooter>
+    <summary><band height="105">
+        <staticText><reportElement x="0" y="8" width="802" height="18"/><textElement><font size="10" isBold="true"/></textElement><text><![CDATA[RESUMEN DEL PERIODO]]></text></staticText>
+        <rectangle radius="8"><reportElement x="0" y="34" width="190" height="58" backcolor="#F4F4F4" mode="Opaque"/></rectangle>
+        <staticText><reportElement x="14" y="42" width="162" height="14" forecolor="#666666"/><textElement><font size="7" isBold="true"/></textElement><text><![CDATA[SERVICIOS ENCONTRADOS]]></text></staticText><textField><reportElement x="14" y="60" width="162" height="22"/><textElement><font size="14" isBold="true"/></textElement><textFieldExpression><![CDATA[$V{REPORT_COUNT}]]></textFieldExpression></textField>
+        <rectangle radius="8"><reportElement x="204" y="34" width="190" height="58" backcolor="#F4F4F4" mode="Opaque"/></rectangle>
+        <staticText><reportElement x="218" y="42" width="162" height="14" forecolor="#666666"/><textElement><font size="7" isBold="true"/></textElement><text><![CDATA[SERVICIOS PAGADOS]]></text></staticText><textField><reportElement x="218" y="60" width="162" height="22"/><textElement><font size="14" isBold="true"/></textElement><textFieldExpression><![CDATA[$V{COUNT_PAGADOS}]]></textFieldExpression></textField>
+        <rectangle radius="8"><reportElement x="408" y="34" width="190" height="58" backcolor="#F4F4F4" mode="Opaque"/></rectangle>
+        <staticText><reportElement x="422" y="42" width="162" height="14" forecolor="#666666"/><textElement><font size="7" isBold="true"/></textElement><text><![CDATA[CANCELADOS]]></text></staticText><textField><reportElement x="422" y="60" width="162" height="22"/><textElement><font size="14" isBold="true"/></textElement><textFieldExpression><![CDATA[$V{COUNT_CANCELADOS}]]></textFieldExpression></textField>
+        <rectangle radius="8"><reportElement x="612" y="34" width="190" height="58" backcolor="#FFF4CC" mode="Opaque"/></rectangle>
+        <staticText><reportElement x="626" y="42" width="162" height="14" forecolor="#6A5600"/><textElement><font size="7" isBold="true"/></textElement><text><![CDATA[VALOR SERVICIOS PAGADOS]]></text></staticText><textField pattern="#,##0"><reportElement x="626" y="60" width="162" height="22"/><textElement><font size="14" isBold="true"/></textElement><textFieldExpression><![CDATA[$V{SUM_PAGADO}]]></textFieldExpression></textField>
+    </band></summary>
+</jasperReport>

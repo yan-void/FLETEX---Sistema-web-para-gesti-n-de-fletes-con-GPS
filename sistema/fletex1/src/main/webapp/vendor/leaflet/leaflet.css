@@ -1,0 +1,16 @@
+/* Mapa local de FLETEX: estilos compatibles con las funciones de mapa usadas por el sistema. */
+.leaflet-container{position:relative;overflow:hidden;background:#e5e7eb;cursor:grab;font-family:inherit;touch-action:none}
+.leaflet-container:active{cursor:grabbing}
+.leaflet-tile-pane,.leaflet-overlay-pane,.leaflet-marker-pane{position:absolute;inset:0}
+.leaflet-tile-pane{z-index:1;overflow:hidden}
+.leaflet-tile-pane img{position:absolute;width:256px;height:256px;max-width:none!important;user-select:none;-webkit-user-drag:none}
+.leaflet-overlay-pane{z-index:2;pointer-events:none}
+.leaflet-overlay-pane svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.leaflet-marker-pane{z-index:3;pointer-events:none}
+.leaflet-marker{position:absolute;display:flex;align-items:center;justify-content:center;pointer-events:auto;cursor:pointer;white-space:nowrap}
+.leaflet-marker-default{position:absolute;left:50%;bottom:0;width:24px;height:24px;box-sizing:border-box;border-radius:50% 50% 50% 0;background:#d49a2a;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35);transform:rotate(-45deg);transform-origin:0 100%}
+.leaflet-marker-default::after{content:"";position:absolute;width:6px;height:6px;border-radius:50%;background:#222;left:6px;top:6px}
+.leaflet-div-icon{background:transparent;border:0}
+.leaflet-popup-lite{position:absolute;transform:translate(-50%,-115%);background:#fff;color:#222;padding:5px 8px;border-radius:5px;box-shadow:0 2px 8px rgba(0,0,0,.25);font-size:12px;z-index:5;pointer-events:none}
+.leaflet-attribution-lite{position:absolute;right:4px;bottom:2px;z-index:6;background:rgba(255,255,255,.8);padding:2px 5px;border-radius:3px;font-size:10px;color:#555}
+.leaflet-attribution-lite a{color:#555}

@@ -1,0 +1,242 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd"
+    name="factura_fletex" pageWidth="595" pageHeight="842" columnWidth="555"
+    leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" whenNoDataType="AllSectionsNoDetail"
+    uuid="d880f216-1d3e-4d73-8b55-8d93a751f001">
+
+    <parameter name="ID_FACTURA" class="java.lang.Integer"/>
+    <parameter name="LOGO_HORIZONTAL" class="java.lang.String"/>
+    <parameter name="LOGO_ISOTIPO" class="java.lang.String"/>
+    <parameter name="EMPRESA_NOMBRE" class="java.lang.String"><defaultValueExpression><![CDATA["FLETEX"]]></defaultValueExpression></parameter>
+    <parameter name="EMPRESA_RUC" class="java.lang.String"><defaultValueExpression><![CDATA[""]]></defaultValueExpression></parameter>
+    <parameter name="EMPRESA_ACTIVIDAD" class="java.lang.String"><defaultValueExpression><![CDATA[""]]></defaultValueExpression></parameter>
+    <parameter name="EMPRESA_DIRECCION" class="java.lang.String"><defaultValueExpression><![CDATA[""]]></defaultValueExpression></parameter>
+    <parameter name="EMPRESA_CORREO" class="java.lang.String"><defaultValueExpression><![CDATA[""]]></defaultValueExpression></parameter>
+    <parameter name="EMPRESA_TELEFONO" class="java.lang.String"><defaultValueExpression><![CDATA[""]]></defaultValueExpression></parameter>
+    <parameter name="TIMBRADO_NUMERO" class="java.lang.String"><defaultValueExpression><![CDATA[""]]></defaultValueExpression></parameter>
+    <parameter name="TIMBRADO_INICIO" class="java.lang.String"><defaultValueExpression><![CDATA[""]]></defaultValueExpression></parameter>
+    <parameter name="TIMBRADO_FIN" class="java.lang.String"><defaultValueExpression><![CDATA[""]]></defaultValueExpression></parameter>
+    <parameter name="FACTURA_NUMERO" class="java.lang.String"><defaultValueExpression><![CDATA[""]]></defaultValueExpression></parameter>
+    <parameter name="CLIENTE_TIPO_DOCUMENTO" class="java.lang.String"><defaultValueExpression><![CDATA["Documento"]]></defaultValueExpression></parameter>
+    <parameter name="CLIENTE_DOCUMENTO" class="java.lang.String"><defaultValueExpression><![CDATA[""]]></defaultValueExpression></parameter>
+    <parameter name="TOTAL_LETRAS" class="java.lang.String"><defaultValueExpression><![CDATA["CERO GUARANIES"]]></defaultValueExpression></parameter>
+
+    <queryString><![CDATA[
+SELECT
+    f.id_pedido,
+    f.fecha_emision,
+    fo.numero_factura AS factura_origen_numero,
+    uc.nombre || ' ' || uc.apellido AS cliente,
+    COALESCE(uc.email, '') AS cliente_email,
+    COALESCE(uc.telefono, '') AS cliente_telefono,
+    uch.nombre || ' ' || uch.apellido AS chofer,
+    COALESCE(uch.documento, '') AS chofer_documento,
+    COALESCE(uch.telefono, '') AS chofer_telefono,
+    COALESCE(mv.nombre_marca || ' ' || modv.nombre_modelo, '') AS vehiculo,
+    COALESCE(v.chapa, '') AS chapa,
+    COALESCE(cv.nombre_color, '') AS color_vehiculo,
+    co.nombre_ciudad || ' - ' || bo.nombre_barrio AS origen,
+    cd.nombre_ciudad || ' - ' || bd.nombre_barrio AS destino,
+    COALESCE(mp.nombre_metodo, 'TRANSFERENCIA BANCARIA') AS metodo_pago,
+    CASE WHEN ca.referencia_transferencia IS NOT NULL AND ca.referencia_transferencia <> ''
+         THEN COALESCE(pg.referencia_transferencia, '') || ' + Ajuste: ' || ca.referencia_transferencia
+         ELSE COALESCE(pg.referencia_transferencia, '') END AS referencia_pago,
+    COALESCE(ca.fecha_confirmacion, pg.fecha_confirmacion) AS fecha_confirmacion_pago,
+    f.subtotal_exenta,
+    f.subtotal_iva_5,
+    f.subtotal_iva_10,
+    f.iva_5,
+    f.iva_10,
+    f.total_iva,
+    f.total AS total_pedido,
+    fd.cantidad,
+    fd.descripcion AS descripcion_factura,
+    fd.precio AS precio_servicio,
+    fd.exenta,
+    fd.gravada_5,
+    fd.gravada_10
+FROM facturas f
+LEFT JOIN facturas fo ON fo.id_factura = f.id_factura_origen
+INNER JOIN pedidos p ON p.id_pedido = f.id_pedido
+INNER JOIN usuarios uc ON uc.id_usuario = f.id_cliente
+INNER JOIN usuarios uch ON uch.id_usuario = p.id_chofer
+LEFT JOIN choferes ch ON ch.id_chofer = p.id_chofer
+LEFT JOIN vehiculos v ON v.id_vehiculo = p.id_vehiculo
+LEFT JOIN marcas_vehiculo mv ON mv.id_marca = v.id_marca
+LEFT JOIN modelos_vehiculo modv ON modv.id_modelo = v.id_modelo
+LEFT JOIN colores_vehiculo cv ON cv.id_color = v.id_color
+INNER JOIN ciudades co ON co.id_ciudad = p.origen_ciudad
+INNER JOIN barrios bo ON bo.id_barrio = p.origen_barrio
+INNER JOIN ciudades cd ON cd.id_ciudad = p.destino_ciudad
+INNER JOIN barrios bd ON bd.id_barrio = p.destino_barrio
+LEFT JOIN metodos_pago mp ON mp.id_metodo_pago = p.id_metodo_pago
+LEFT JOIN pagos pg ON pg.id_pago = f.id_pago
+LEFT JOIN solicitudes_anulacion_factura saf ON saf.id_factura_nueva = f.id_factura
+LEFT JOIN cobros_adicionales_factura ca ON ca.id_solicitud = saf.id_solicitud AND ca.estado = 'CONFIRMADO'
+INNER JOIN factura_detalle fd ON fd.id_factura = f.id_factura
+WHERE f.id_factura = $P{ID_FACTURA}
+  AND f.estado = 'EMITIDA'
+ORDER BY fd.id_factura_detalle
+    ]]></queryString>
+
+    <field name="id_pedido" class="java.lang.Integer"/>
+    <field name="fecha_emision" class="java.sql.Timestamp"/>
+    <field name="factura_origen_numero" class="java.lang.String"/>
+    <field name="cliente" class="java.lang.String"/>
+    <field name="cliente_email" class="java.lang.String"/>
+    <field name="cliente_telefono" class="java.lang.String"/>
+    <field name="chofer" class="java.lang.String"/>
+    <field name="chofer_documento" class="java.lang.String"/>
+    <field name="chofer_telefono" class="java.lang.String"/>
+    <field name="vehiculo" class="java.lang.String"/>
+    <field name="chapa" class="java.lang.String"/>
+    <field name="color_vehiculo" class="java.lang.String"/>
+    <field name="origen" class="java.lang.String"/>
+    <field name="destino" class="java.lang.String"/>
+    <field name="metodo_pago" class="java.lang.String"/>
+    <field name="referencia_pago" class="java.lang.String"/>
+    <field name="fecha_confirmacion_pago" class="java.sql.Timestamp"/>
+    <field name="subtotal_exenta" class="java.math.BigDecimal"/>
+    <field name="subtotal_iva_5" class="java.math.BigDecimal"/>
+    <field name="subtotal_iva_10" class="java.math.BigDecimal"/>
+    <field name="iva_5" class="java.math.BigDecimal"/>
+    <field name="iva_10" class="java.math.BigDecimal"/>
+    <field name="total_iva" class="java.math.BigDecimal"/>
+    <field name="total_pedido" class="java.math.BigDecimal"/>
+    <field name="cantidad" class="java.lang.Integer"/>
+    <field name="descripcion_factura" class="java.lang.String"/>
+    <field name="precio_servicio" class="java.math.BigDecimal"/>
+    <field name="exenta" class="java.math.BigDecimal"/>
+    <field name="gravada_5" class="java.math.BigDecimal"/>
+    <field name="gravada_10" class="java.math.BigDecimal"/>
+
+    <background><band splitType="Stretch"/></background>
+
+    <title>
+        <band height="245">
+            <!-- CABECERA EMPRESA -->
+            <rectangle><reportElement x="0" y="0" width="358" height="110" backcolor="#F7F7F7" mode="Opaque" forecolor="#292929"/></rectangle>
+            <image onErrorType="Blank"><reportElement x="10" y="8" width="155" height="45"/><imageExpression><![CDATA[$P{LOGO_HORIZONTAL}]]></imageExpression></image>
+            <rectangle><reportElement x="358" y="0" width="197" height="110" backcolor="#202224" mode="Opaque" forecolor="#202224"/></rectangle>
+
+            <textField><reportElement x="170" y="10" width="176" height="22" forecolor="#202224"/><textElement textAlignment="Center" verticalAlignment="Middle"><font size="18" isBold="true"/></textElement><textFieldExpression><![CDATA[$P{EMPRESA_NOMBRE}]]></textFieldExpression></textField>
+            <textField><reportElement x="170" y="34" width="176" height="13" forecolor="#C88C12"/><textElement textAlignment="Center"><font size="9" isBold="true"/></textElement><textFieldExpression><![CDATA[$P{EMPRESA_ACTIVIDAD}]]></textFieldExpression></textField>
+            <textField><reportElement x="12" y="50" width="334" height="12"/><textElement textAlignment="Center"><font size="8"/></textElement><textFieldExpression><![CDATA[$P{EMPRESA_DIRECCION}]]></textFieldExpression></textField>
+            <textField><reportElement x="12" y="64" width="334" height="12"/><textElement textAlignment="Center"><font size="8"/></textElement><textFieldExpression><![CDATA[$P{EMPRESA_CORREO}]]></textFieldExpression></textField>
+            <textField><reportElement x="12" y="78" width="334" height="12"/><textElement textAlignment="Center"><font size="8"/></textElement><textFieldExpression><![CDATA[$P{EMPRESA_TELEFONO}]]></textFieldExpression></textField>
+            <textField><reportElement x="12" y="93" width="334" height="12"/><textElement textAlignment="Center"><font size="8" isBold="true"/></textElement><textFieldExpression><![CDATA["RUC: " + $P{EMPRESA_RUC}]]></textFieldExpression></textField>
+
+            <staticText><reportElement x="366" y="7" width="181" height="13" forecolor="#F6B900"/><textElement textAlignment="Center"><font size="9" isBold="true"/></textElement><text><![CDATA[TIMBRADO]]></text></staticText>
+            <textField><reportElement x="366" y="21" width="181" height="15" forecolor="#FFFFFF"/><textElement textAlignment="Center"><font size="11" isBold="true"/></textElement><textFieldExpression><![CDATA[$P{TIMBRADO_NUMERO}]]></textFieldExpression></textField>
+            <textField><reportElement x="366" y="38" width="181" height="12" forecolor="#D7D7D7"/><textElement textAlignment="Center"><font size="7"/></textElement><textFieldExpression><![CDATA["Inicio vigencia: " + $P{TIMBRADO_INICIO}]]></textFieldExpression></textField>
+            <textField><reportElement x="366" y="50" width="181" height="12" forecolor="#D7D7D7"/><textElement textAlignment="Center"><font size="7"/></textElement><textFieldExpression><![CDATA["Fin vigencia: " + $P{TIMBRADO_FIN}]]></textFieldExpression></textField>
+            <staticText><reportElement x="366" y="64" width="181" height="17" forecolor="#FFFFFF"/><textElement textAlignment="Center" verticalAlignment="Middle"><font size="13" isBold="true"/></textElement><text><![CDATA[FACTURA]]></text></staticText>
+            <textField><reportElement x="366" y="83" width="181" height="18" forecolor="#F6B900"/><textElement textAlignment="Center"><font size="12" isBold="true"/></textElement><textFieldExpression><![CDATA[$P{FACTURA_NUMERO}]]></textFieldExpression></textField>
+            <textField isBlankWhenNull="true"><reportElement x="366" y="101" width="181" height="8" forecolor="#D7D7D7"><printWhenExpression><![CDATA[$F{factura_origen_numero} != null]]></printWhenExpression></reportElement><textElement textAlignment="Center"><font size="5"/></textElement><textFieldExpression><![CDATA["Sustituye factura N° " + $F{factura_origen_numero}]]></textFieldExpression></textField>
+
+            <!-- DATOS DEL CLIENTE / CONDICION -->
+            <rectangle><reportElement x="0" y="120" width="378" height="82" forecolor="#8F8F8F"/></rectangle>
+            <rectangle><reportElement x="378" y="120" width="177" height="82" forecolor="#8F8F8F"/></rectangle>
+            <staticText><reportElement x="10" y="126" width="120" height="14" forecolor="#C88C12"/><textElement><font size="9" isBold="true"/></textElement><text><![CDATA[DATOS DEL CLIENTE]]></text></staticText>
+            <staticText><reportElement x="388" y="126" width="157" height="14"/><textElement textAlignment="Center"><font size="9" isBold="true"/></textElement><text><![CDATA[CONDICION DE VENTA]]></text></staticText>
+
+            <staticText><reportElement x="10" y="145" width="72" height="12"/><textElement><font size="8" isBold="true"/></textElement><text><![CDATA[Fecha emision:]]></text></staticText>
+            <textField pattern="dd/MM/yyyy"><reportElement x="82" y="145" width="100" height="12"/><textElement><font size="8"/></textElement><textFieldExpression><![CDATA[$F{fecha_emision}]]></textFieldExpression></textField>
+            <staticText><reportElement x="10" y="159" width="98" height="12"/><textElement><font size="8" isBold="true"/></textElement><text><![CDATA[Nombre / Razon social:]]></text></staticText>
+            <textField><reportElement x="108" y="159" width="258" height="12"/><textElement><font size="8"/></textElement><textFieldExpression><![CDATA[$F{cliente}]]></textFieldExpression></textField>
+            <textField><reportElement x="10" y="173" width="72" height="12"/><textElement><font size="8" isBold="true"/></textElement><textFieldExpression><![CDATA[$P{CLIENTE_TIPO_DOCUMENTO} + ":"]]></textFieldExpression></textField>
+            <textField><reportElement x="82" y="173" width="284" height="12"/><textElement><font size="8"/></textElement><textFieldExpression><![CDATA[$P{CLIENTE_DOCUMENTO}]]></textFieldExpression></textField>
+            <textField><reportElement x="10" y="187" width="356" height="12"/><textElement><font size="7"/></textElement><textFieldExpression><![CDATA["Contacto: " + $F{cliente_telefono} + ($F{cliente_email}.isEmpty() ? "" : " | " + $F{cliente_email})]]></textFieldExpression></textField>
+
+            <staticText><reportElement x="390" y="151" width="70" height="18"/><textElement textAlignment="Center" verticalAlignment="Middle"><font size="8" isBold="true"/></textElement><text><![CDATA[CONTADO]]></text></staticText>
+            <rectangle><reportElement x="461" y="151" width="18" height="18" forecolor="#292929"/></rectangle>
+            <staticText><reportElement x="461" y="151" width="18" height="18"/><textElement textAlignment="Center" verticalAlignment="Middle"><font size="11" isBold="true"/></textElement><text><![CDATA[X]]></text></staticText>
+            <staticText><reportElement x="486" y="151" width="45" height="18"/><textElement textAlignment="Center" verticalAlignment="Middle"><font size="8"/></textElement><text><![CDATA[CREDITO]]></text></staticText>
+            <rectangle><reportElement x="532" y="151" width="18" height="18" forecolor="#292929"/></rectangle>
+            <textField><reportElement x="388" y="177" width="157" height="14" forecolor="#666666"/><textElement textAlignment="Center"><font size="7"/></textElement><textFieldExpression><![CDATA[$F{metodo_pago}]]></textFieldExpression></textField>
+
+            <!-- DATOS DEL SERVICIO -->
+            <rectangle><reportElement x="0" y="212" width="555" height="27" backcolor="#F7F7F7" mode="Opaque" forecolor="#B7B7B7"/></rectangle>
+            <textField><reportElement x="8" y="217" width="176" height="12"/><textElement><font size="7" isBold="true"/></textElement><textFieldExpression><![CDATA["PEDIDO #" + $F{id_pedido}]]></textFieldExpression></textField>
+            <textField><reportElement x="185" y="217" width="180" height="12"/><textElement><font size="7"/></textElement><textFieldExpression><![CDATA["Origen: " + $F{origen}]]></textFieldExpression></textField>
+            <textField><reportElement x="368" y="217" width="179" height="12"/><textElement><font size="7"/></textElement><textFieldExpression><![CDATA["Destino: " + $F{destino}]]></textFieldExpression></textField>
+            <textField><reportElement x="8" y="229" width="539" height="9" forecolor="#666666"/><textElement><font size="6"/></textElement><textFieldExpression><![CDATA["Prestador: " + $F{chofer} + " | Vehiculo: " + $F{vehiculo} + " - " + $F{chapa}]]></textFieldExpression></textField>
+        </band>
+    </title>
+
+    <columnHeader>
+        <band height="28">
+            <rectangle><reportElement x="0" y="0" width="555" height="28" backcolor="#202224" mode="Opaque" forecolor="#202224"/></rectangle>
+            <staticText><reportElement x="0" y="0" width="48" height="28" forecolor="#FFFFFF"/><textElement textAlignment="Center" verticalAlignment="Middle"><font size="8" isBold="true"/></textElement><text><![CDATA[CANT.]]></text></staticText>
+            <staticText><reportElement x="48" y="0" width="282" height="28" forecolor="#FFFFFF"/><textElement textAlignment="Center" verticalAlignment="Middle"><font size="8" isBold="true"/></textElement><text><![CDATA[DESCRIPCION O SERVICIO]]></text></staticText>
+            <staticText><reportElement x="330" y="0" width="85" height="28" forecolor="#FFFFFF"/><textElement textAlignment="Center" verticalAlignment="Middle"><font size="8" isBold="true"/></textElement><text><![CDATA[PRECIO]]></text></staticText>
+            <staticText><reportElement x="415" y="0" width="45" height="28" forecolor="#FFFFFF"/><textElement textAlignment="Center" verticalAlignment="Middle"><font size="7" isBold="true"/></textElement><text><![CDATA[EXENTA]]></text></staticText>
+            <staticText><reportElement x="460" y="0" width="40" height="28" forecolor="#FFFFFF"/><textElement textAlignment="Center" verticalAlignment="Middle"><font size="8" isBold="true"/></textElement><text><![CDATA[5%]]></text></staticText>
+            <staticText><reportElement x="500" y="0" width="55" height="28" forecolor="#FFFFFF"/><textElement textAlignment="Center" verticalAlignment="Middle"><font size="8" isBold="true"/></textElement><text><![CDATA[10%]]></text></staticText>
+        </band>
+    </columnHeader>
+
+    <detail>
+        <band height="46" splitType="Stretch">
+            <rectangle><reportElement x="0" y="0" width="48" height="46" stretchType="RelativeToTallestObject" forecolor="#C2C2C2"/></rectangle>
+            <rectangle><reportElement x="48" y="0" width="282" height="46" stretchType="RelativeToTallestObject" forecolor="#C2C2C2"/></rectangle>
+            <rectangle><reportElement x="330" y="0" width="85" height="46" stretchType="RelativeToTallestObject" forecolor="#C2C2C2"/></rectangle>
+            <rectangle><reportElement x="415" y="0" width="45" height="46" stretchType="RelativeToTallestObject" forecolor="#C2C2C2"/></rectangle>
+            <rectangle><reportElement x="460" y="0" width="40" height="46" stretchType="RelativeToTallestObject" forecolor="#C2C2C2"/></rectangle>
+            <rectangle><reportElement x="500" y="0" width="55" height="46" stretchType="RelativeToTallestObject" forecolor="#C2C2C2"/></rectangle>
+            <textField><reportElement x="2" y="2" width="44" height="42"/><textElement textAlignment="Center" verticalAlignment="Middle"><font size="9"/></textElement><textFieldExpression><![CDATA[$F{cantidad}]]></textFieldExpression></textField>
+            <textField isStretchWithOverflow="true"><reportElement x="54" y="4" width="270" height="38"/><textElement verticalAlignment="Top"><font size="8"/></textElement><textFieldExpression><![CDATA[$F{descripcion_factura}]]></textFieldExpression></textField>
+            <textField pattern="#,##0;(#,##0)"><reportElement x="334" y="2" width="77" height="42"/><textElement textAlignment="Right" verticalAlignment="Middle"><font size="9"/></textElement><textFieldExpression><![CDATA[$F{precio_servicio}]]></textFieldExpression></textField>
+            <textField pattern="#,##0"><reportElement x="417" y="2" width="41" height="42"/><textElement textAlignment="Right" verticalAlignment="Middle"><font size="8"/></textElement><textFieldExpression><![CDATA[$F{exenta}]]></textFieldExpression></textField>
+            <textField pattern="#,##0"><reportElement x="462" y="2" width="36" height="42"/><textElement textAlignment="Right" verticalAlignment="Middle"><font size="8"/></textElement><textFieldExpression><![CDATA[$F{gravada_5}]]></textFieldExpression></textField>
+            <textField pattern="#,##0;(#,##0)"><reportElement x="502" y="2" width="51" height="42"/><textElement textAlignment="Right" verticalAlignment="Middle"><font size="8"/></textElement><textFieldExpression><![CDATA[$F{gravada_10}]]></textFieldExpression></textField>
+        </band>
+    </detail>
+
+    <pageFooter>
+        <band height="24">
+            <textField><reportElement x="0" y="4" width="555" height="10" forecolor="#777777"/><textElement textAlignment="Center"><font size="6"/></textElement><textFieldExpression><![CDATA["FLETEX - Factura de servicio | Pagina " + $V{PAGE_NUMBER}]]></textFieldExpression></textField>
+            <staticText><reportElement x="0" y="14" width="555" height="8" forecolor="#999999"/><textElement textAlignment="Center"><font size="5"/></textElement><text><![CDATA[Datos fiscales, timbrado y numeracion obtenidos de la configuracion de FLETEX.]]></text></staticText>
+        </band>
+    </pageFooter>
+
+    <summary>
+        <band height="168">
+            <!-- SUBTOTALES -->
+            <rectangle><reportElement x="0" y="8" width="415" height="24" backcolor="#F7F7F7" mode="Opaque" forecolor="#9C9C9C"/></rectangle>
+            <rectangle><reportElement x="415" y="8" width="45" height="24" forecolor="#9C9C9C"/></rectangle>
+            <rectangle><reportElement x="460" y="8" width="40" height="24" forecolor="#9C9C9C"/></rectangle>
+            <rectangle><reportElement x="500" y="8" width="55" height="24" forecolor="#9C9C9C"/></rectangle>
+            <staticText><reportElement x="8" y="13" width="150" height="14"/><textElement verticalAlignment="Middle"><font size="8" isBold="true"/></textElement><text><![CDATA[SUB TOTALES]]></text></staticText>
+            <textField pattern="#,##0"><reportElement x="417" y="13" width="41" height="14"/><textElement textAlignment="Right"><font size="8"/></textElement><textFieldExpression><![CDATA[$F{subtotal_exenta}]]></textFieldExpression></textField>
+            <textField pattern="#,##0"><reportElement x="462" y="13" width="36" height="14"/><textElement textAlignment="Right"><font size="8"/></textElement><textFieldExpression><![CDATA[$F{subtotal_iva_5}]]></textFieldExpression></textField>
+            <textField pattern="#,##0"><reportElement x="502" y="13" width="51" height="14"/><textElement textAlignment="Right"><font size="8" isBold="true"/></textElement><textFieldExpression><![CDATA[$F{subtotal_iva_10}]]></textFieldExpression></textField>
+
+            <!-- SON GS -->
+            <rectangle><reportElement x="0" y="32" width="555" height="30" forecolor="#9C9C9C"/></rectangle>
+            <staticText><reportElement x="8" y="40" width="52" height="14"/><textElement><font size="8" isBold="true"/></textElement><text><![CDATA[SON GS.:]]></text></staticText>
+            <textField isStretchWithOverflow="true"><reportElement x="62" y="36" width="485" height="22"/><textElement verticalAlignment="Middle"><font size="8"/></textElement><textFieldExpression><![CDATA[$P{TOTAL_LETRAS}]]></textFieldExpression></textField>
+
+            <!-- LIQ IVA -->
+            <rectangle><reportElement x="0" y="62" width="555" height="30" backcolor="#F7F7F7" mode="Opaque" forecolor="#9C9C9C"/></rectangle>
+            <staticText><reportElement x="8" y="70" width="72" height="14"/><textElement><font size="8" isBold="true"/></textElement><text><![CDATA[LIQ. IVA 5%:]]></text></staticText>
+            <textField pattern="#,##0"><reportElement x="80" y="70" width="60" height="14"/><textElement textAlignment="Right"><font size="8"/></textElement><textFieldExpression><![CDATA[$F{iva_5}]]></textFieldExpression></textField>
+            <staticText><reportElement x="155" y="70" width="72" height="14"/><textElement><font size="8" isBold="true"/></textElement><text><![CDATA[LIQ. IVA 10%:]]></text></staticText>
+            <textField pattern="#,##0"><reportElement x="227" y="70" width="80" height="14"/><textElement textAlignment="Right"><font size="8"/></textElement><textFieldExpression><![CDATA[$F{iva_10}]]></textFieldExpression></textField>
+            <staticText><reportElement x="327" y="70" width="68" height="14"/><textElement><font size="8" isBold="true"/></textElement><text><![CDATA[TOTAL IVA:]]></text></staticText>
+            <textField pattern="#,##0"><reportElement x="395" y="70" width="90" height="14"/><textElement textAlignment="Right"><font size="8" isBold="true"/></textElement><textFieldExpression><![CDATA[$F{total_iva}]]></textFieldExpression></textField>
+
+            <!-- TOTAL -->
+            <rectangle><reportElement x="345" y="101" width="210" height="34" backcolor="#F6B900" mode="Opaque" forecolor="#D79E00"/></rectangle>
+            <staticText><reportElement x="355" y="109" width="95" height="18"/><textElement verticalAlignment="Middle"><font size="10" isBold="true"/></textElement><text><![CDATA[TOTAL A PAGAR]]></text></staticText>
+            <textField pattern="#,##0"><reportElement x="450" y="108" width="95" height="19"/><textElement textAlignment="Right" verticalAlignment="Middle"><font size="12" isBold="true"/></textElement><textFieldExpression><![CDATA[$F{total_pedido}]]></textFieldExpression></textField>
+
+            <rectangle><reportElement x="0" y="101" width="330" height="34" backcolor="#F7F7F7" mode="Opaque" forecolor="#D0D0D0"/></rectangle>
+            <textField isBlankWhenNull="true"><reportElement x="8" y="106" width="314" height="24" forecolor="#555555"/><textElement verticalAlignment="Middle"><font size="7"/></textElement><textFieldExpression><![CDATA["Transferencia confirmada por FLETEX" + ($F{referencia_pago}.isEmpty() ? "" : " | Operacion: " + $F{referencia_pago}) + ($F{fecha_confirmacion_pago} == null ? "" : " | " + new java.text.SimpleDateFormat("dd/MM/yyyy HH:mm").format($F{fecha_confirmacion_pago}))]]></textFieldExpression></textField>
+
+            <staticText><reportElement x="0" y="145" width="555" height="15" forecolor="#777777"/><textElement textAlignment="Center"><font size="6"/></textElement><text><![CDATA[Los importes del servicio se expresan en guaranies. El total incluye IVA 10%; no se adiciona nuevamente al total.]]></text></staticText>
+        </band>
+    </summary>
+</jasperReport>

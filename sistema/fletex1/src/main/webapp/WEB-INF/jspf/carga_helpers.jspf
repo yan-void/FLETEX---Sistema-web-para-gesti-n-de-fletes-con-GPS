@@ -1,0 +1,5 @@
+<%!
+String hc(String s){if(s==null)return "";return s.replace("&","&amp;").replace("<","&lt;").replace(">","&gt;").replace("\"","&quot;").replace("'","&#39;");}
+String gc(java.math.BigDecimal n){return n==null?"0":String.format(new java.util.Locale("es","PY"),"%,.0f",n);}
+String ec(String s){if(s==null)return "Sin registro";switch(s){case "REVISION_CHOFER":return "En revisión del chofer";case "PENDIENTE":return "Pendiente";case "CONFORME":return "Conforme";case "OBJECION":return "Con objeción";case "NO_REQUERIDA":return "Sin revisión requerida";case "CARGADO":return "Cargado";case "NO_CARGADO":return "No se cargó";case "SIN_VERIFICAR":return "Sin verificación en origen";case "ENTREGADO_BIEN":return "Entregado en buen estado";case "ENTREGADO_DANADO":return "Entregado con daños";case "FALTANTE":return "Faltante al entregar";case "NO_TRANSPORTADO":return "No transportado";case "EN_VERIFICACION":return "En verificación";case "REALIZADO":return "Realizado";case "ANULADO":return "Reemplazado por otro ajuste";default:return s.replace('_',' ');}}
+%>

@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="chofer_informe_liquidaciones" language="java" pageWidth="842" pageHeight="595" orientation="Landscape" columnWidth="802" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20">
+<parameter name="LOGO_ISOTIPO" class="java.lang.String"/><parameter name="LOGO_HORIZONTAL" class="java.lang.String"/>
+    <parameter name="DESDE" class="java.sql.Date"/>
+    <parameter name="HASTA" class="java.sql.Date"/>
+    <parameter name="ID_CHOFER" class="java.lang.Integer"/>
+    <parameter name="ESTADO_LIQUIDACION" class="java.lang.String"/>
+    <parameter name="VEHICULO" class="java.lang.Integer"/>
+    <parameter name="CHOFER_NOMBRE" class="java.lang.String"/>
+    <parameter name="FILTROS" class="java.lang.String"/>
+    <queryString language="SQL"><![CDATA[
+SELECT l.id_pedido,
+       COALESCE(p.fecha_fin_envio,p.fecha_hora_envio) AS fecha_servicio,
+       COALESCE(m.nombre_marca||' '||md.nombre_modelo||' - '||v.chapa,'-') AS vehiculo,
+       COALESCE(l.monto_total_servicio,0) AS total_servicio,
+       COALESCE(l.monto_comision,0) AS comision,
+       COALESCE(l.monto_liquidar,0) AS monto_chofer,
+       l.estado AS estado_liquidacion,
+       l.fecha_pago,
+       COALESCE(l.referencia_transferencia,'-') AS referencia
+FROM liquidaciones_chofer l
+JOIN pedidos p ON p.id_pedido=l.id_pedido
+LEFT JOIN vehiculos v ON v.id_vehiculo=p.id_vehiculo
+LEFT JOIN marcas_vehiculo m ON m.id_marca=v.id_marca
+LEFT JOIN modelos_vehiculo md ON md.id_modelo=v.id_modelo
+WHERE l.id_chofer=$P{ID_CHOFER}
+  AND COALESCE(p.fecha_fin_envio,p.fecha_hora_envio)::date BETWEEN $P{DESDE} AND $P{HASTA}
+  AND (CAST($P{ESTADO_LIQUIDACION} AS VARCHAR) IS NULL OR l.estado=$P{ESTADO_LIQUIDACION})
+  AND (CAST($P{VEHICULO} AS INTEGER) IS NULL OR p.id_vehiculo=$P{VEHICULO})
+ORDER BY fecha_servicio DESC, l.id_liquidacion DESC
+    ]]></queryString>
+    <field name="id_pedido" class="java.lang.Integer"/>
+    <field name="fecha_servicio" class="java.sql.Timestamp"/>
+    <field name="vehiculo" class="java.lang.String"/>
+    <field name="total_servicio" class="java.math.BigDecimal"/>
+    <field name="comision" class="java.math.BigDecimal"/>
+    <field name="monto_chofer" class="java.math.BigDecimal"/>
+    <field name="estado_liquidacion" class="java.lang.String"/>
+    <field name="fecha_pago" class="java.sql.Timestamp"/>
+    <field name="referencia" class="java.lang.String"/>
+    <variable name="COUNT_PAGADAS" class="java.lang.Integer" calculation="Sum"><variableExpression><![CDATA["PAGADA".equals($F{estado_liquidacion}) ? Integer.valueOf(1) : Integer.valueOf(0)]]></variableExpression></variable>
+    <variable name="SUM_CORRESPONDIENTE" class="java.math.BigDecimal" calculation="Sum"><variableExpression><![CDATA[$F{monto_chofer} == null ? java.math.BigDecimal.ZERO : $F{monto_chofer}]]></variableExpression></variable>
+    <variable name="SUM_PAGADO" class="java.math.BigDecimal" calculation="Sum"><variableExpression><![CDATA[("PAGADA".equals($F{estado_liquidacion}) && $F{monto_chofer} != null) ? $F{monto_chofer} : java.math.BigDecimal.ZERO]]></variableExpression></variable>
+    <variable name="SUM_PENDIENTE" class="java.math.BigDecimal" calculation="Sum"><variableExpression><![CDATA[("PENDIENTE".equals($F{estado_liquidacion}) && $F{monto_chofer} != null) ? $F{monto_chofer} : java.math.BigDecimal.ZERO]]></variableExpression></variable>
+    <title><band height="136"><rectangle radius="14"><reportElement x="0" y="0" width="802" height="82" backcolor="#191919" mode="Opaque"/></rectangle>
+        <image onErrorType="Blank"><reportElement x="748" y="8" width="42" height="42"/><imageExpression><![CDATA[$P{LOGO_ISOTIPO}]]></imageExpression></image>
+        <staticText><reportElement x="24" y="14" width="360" height="16" forecolor="#FFC107"/><textElement><font size="9" isBold="true"/></textElement><text><![CDATA[FLETEX | INFORMES DEL CHOFER]]></text></staticText>
+        <staticText><reportElement x="24" y="38" width="500" height="28" forecolor="#FFFFFF"/><textElement><font size="20" isBold="true"/></textElement><text><![CDATA[MIS LIQUIDACIONES]]></text></staticText>
+        <staticText><reportElement x="500" y="20" width="275" height="42" forecolor="#D6D6D6"/><textElement textAlignment="Right"><font size="9"/></textElement><text><![CDATA[Detalle del 70% correspondiente al chofer por los servicios realizados y pagos registrados por FLETEX]]></text></staticText>
+        <textField><reportElement x="0" y="91" width="390" height="17"/><textElement><font size="9" isBold="true"/></textElement><textFieldExpression><![CDATA["Chofer: " + $P{CHOFER_NOMBRE}]]></textFieldExpression></textField>
+        <textField><reportElement x="412" y="91" width="390" height="17"/><textElement textAlignment="Right"><font size="9" isBold="true"/></textElement><textFieldExpression><![CDATA["Periodo del servicio: " + new java.text.SimpleDateFormat("dd/MM/yyyy").format($P{DESDE}) + " al " + new java.text.SimpleDateFormat("dd/MM/yyyy").format($P{HASTA})]]></textFieldExpression></textField>
+        <textField isBlankWhenNull="true"><reportElement x="0" y="112" width="802" height="17" forecolor="#686868"/><textElement><font size="8"/></textElement><textFieldExpression><![CDATA[$P{FILTROS}]]></textFieldExpression></textField>
+        <line><reportElement x="0" y="133" width="802" height="2" forecolor="#FFC107"/></line>
+    </band></title>
+    <columnHeader><band height="31">
+        <rectangle><reportElement x="0" y="0" width="802" height="31" backcolor="#252525" mode="Opaque"/></rectangle>
+        <staticText><reportElement x="0" y="0" width="50" height="31" forecolor="#FFFFFF"/><textElement textAlignment="Center" verticalAlignment="Middle"><font size="7" isBold="true"/></textElement><text><![CDATA[PEDIDO]]></text></staticText>
+        <staticText><reportElement x="50" y="0" width="95" height="31" forecolor="#FFFFFF"/><textElement textAlignment="Center" verticalAlignment="Middle"><font size="7" isBold="true"/></textElement><text><![CDATA[FECHA SERVICIO]]></text></staticText>
+        <staticText><reportElement x="145" y="0" width="135" height="31" forecolor="#FFFFFF"/><textElement textAlignment="Center" verticalAlignment="Middle"><font size="7" isBold="true"/></textElement><text><![CDATA[VEHÍCULO]]></text></staticText>
+        <staticText><reportElement x="280" y="0" width="105" height="31" forecolor="#FFFFFF"/><textElement textAlignment="Center" verticalAlignment="Middle"><font size="7" isBold="true"/></textElement><text><![CDATA[VALOR SERVICIO]]></text></staticText>
+        <staticText><reportElement x="385" y="0" width="95" height="31" forecolor="#FFFFFF"/><textElement textAlignment="Center" verticalAlignment="Middle"><font size="7" isBold="true"/></textElement><text><![CDATA[FLETEX 30%]]></text></staticText>
+        <staticText><reportElement x="480" y="0" width="105" height="31" forecolor="#FFC107"/><textElement textAlignment="Center" verticalAlignment="Middle"><font size="7" isBold="true"/></textElement><text><![CDATA[CHOFER 70%]]></text></staticText>
+        <staticText><reportElement x="585" y="0" width="82" height="31" forecolor="#FFFFFF"/><textElement textAlignment="Center" verticalAlignment="Middle"><font size="7" isBold="true"/></textElement><text><![CDATA[ESTADO]]></text></staticText>
+        <staticText><reportElement x="667" y="0" width="135" height="31" forecolor="#FFFFFF"/><textElement textAlignment="Center" verticalAlignment="Middle"><font size="7" isBold="true"/></textElement><text><![CDATA[PAGO / OPERACIÓN]]></text></staticText>
+    </band></columnHeader>
+    <detail><band height="32">
+        <textField><reportElement x="2" y="0" width="46" height="31"/><textElement textAlignment="Center" verticalAlignment="Middle"><font size="7"/></textElement><textFieldExpression><![CDATA[$F{id_pedido}]]></textFieldExpression></textField>
+        <textField pattern="dd/MM/yyyy"><reportElement x="52" y="0" width="91" height="31"/><textElement textAlignment="Center" verticalAlignment="Middle"><font size="7"/></textElement><textFieldExpression><![CDATA[$F{fecha_servicio}]]></textFieldExpression></textField>
+        <textField isBlankWhenNull="true"><reportElement x="147" y="0" width="131" height="31"/><textElement textAlignment="Center" verticalAlignment="Middle"><font size="7"/></textElement><textFieldExpression><![CDATA[$F{vehiculo}]]></textFieldExpression></textField>
+        <textField pattern="#,##0"><reportElement x="282" y="0" width="101" height="31"/><textElement textAlignment="Right" verticalAlignment="Middle"><font size="8"/></textElement><textFieldExpression><![CDATA[$F{total_servicio}]]></textFieldExpression></textField>
+        <textField pattern="#,##0"><reportElement x="387" y="0" width="91" height="31"/><textElement textAlignment="Right" verticalAlignment="Middle"><font size="8"/></textElement><textFieldExpression><![CDATA[$F{comision}]]></textFieldExpression></textField>
+        <textField pattern="#,##0"><reportElement x="482" y="0" width="101" height="31"/><textElement textAlignment="Right" verticalAlignment="Middle"><font size="8" isBold="true"/></textElement><textFieldExpression><![CDATA[$F{monto_chofer}]]></textFieldExpression></textField>
+        <textField><reportElement x="587" y="0" width="78" height="31"/><textElement textAlignment="Center" verticalAlignment="Middle"><font size="7" isBold="true"/></textElement><textFieldExpression><![CDATA[$F{estado_liquidacion}]]></textFieldExpression></textField>
+        <textField isStretchWithOverflow="true"><reportElement x="669" y="0" width="131" height="31"/><textElement textAlignment="Center" verticalAlignment="Middle"><font size="6"/></textElement><textFieldExpression><![CDATA["PAGADA".equals($F{estado_liquidacion}) ? (($F{fecha_pago}==null?"":new java.text.SimpleDateFormat("dd/MM/yyyy").format($F{fecha_pago}))+" · "+$F{referencia}) : ("ANULADA".equals($F{estado_liquidacion}) ? "Liquidación anulada" : "Pendiente de pago")]]></textFieldExpression></textField>
+        <line><reportElement x="0" y="31" width="802" height="1" forecolor="#E7E7E7"/></line>
+    </band></detail>
+    <pageFooter><band height="25"><staticText><reportElement x="0" y="5" width="350" height="16" forecolor="#777777"/><textElement><font size="8"/></textElement><text><![CDATA[FLETEX · Informe personal de liquidaciones]]></text></staticText><textField><reportElement x="650" y="5" width="152" height="16"/><textElement textAlignment="Right"><font size="8"/></textElement><textFieldExpression><![CDATA["Página " + $V{PAGE_NUMBER}]]></textFieldExpression></textField></band></pageFooter>
+    <summary><band height="105">
+        <staticText><reportElement x="0" y="8" width="802" height="18"/><textElement><font size="10" isBold="true"/></textElement><text><![CDATA[RESUMEN DE LIQUIDACIONES]]></text></staticText>
+        <rectangle radius="8"><reportElement x="0" y="34" width="190" height="58" backcolor="#F4F4F4" mode="Opaque"/></rectangle>
+        <staticText><reportElement x="14" y="42" width="162" height="14" forecolor="#666666"/><textElement><font size="7" isBold="true"/></textElement><text><![CDATA[LIQUIDACIONES ENCONTRADAS]]></text></staticText><textField><reportElement x="14" y="60" width="162" height="22"/><textElement><font size="14" isBold="true"/></textElement><textFieldExpression><![CDATA[$V{REPORT_COUNT}]]></textFieldExpression></textField>
+        <rectangle radius="8"><reportElement x="204" y="34" width="190" height="58" backcolor="#F4F4F4" mode="Opaque"/></rectangle>
+        <staticText><reportElement x="218" y="42" width="162" height="14" forecolor="#666666"/><textElement><font size="7" isBold="true"/></textElement><text><![CDATA[TOTAL CORRESPONDIENTE (70%)]]></text></staticText><textField pattern="#,##0"><reportElement x="218" y="60" width="162" height="22"/><textElement><font size="14" isBold="true"/></textElement><textFieldExpression><![CDATA[$V{SUM_CORRESPONDIENTE}]]></textFieldExpression></textField>
+        <rectangle radius="8"><reportElement x="408" y="34" width="190" height="58" backcolor="#FFF4CC" mode="Opaque"/></rectangle>
+        <staticText><reportElement x="422" y="42" width="162" height="14" forecolor="#6A5600"/><textElement><font size="7" isBold="true"/></textElement><text><![CDATA[YA PAGADO POR FLETEX]]></text></staticText><textField pattern="#,##0"><reportElement x="422" y="60" width="162" height="22"/><textElement><font size="14" isBold="true"/></textElement><textFieldExpression><![CDATA[$V{SUM_PAGADO}]]></textFieldExpression></textField>
+        <rectangle radius="8"><reportElement x="612" y="34" width="190" height="58" backcolor="#F4F4F4" mode="Opaque"/></rectangle>
+        <staticText><reportElement x="626" y="42" width="162" height="14" forecolor="#666666"/><textElement><font size="7" isBold="true"/></textElement><text><![CDATA[PENDIENTE DE PAGO]]></text></staticText><textField pattern="#,##0"><reportElement x="626" y="60" width="162" height="22"/><textElement><font size="14" isBold="true"/></textElement><textFieldExpression><![CDATA[$V{SUM_PENDIENTE}]]></textFieldExpression></textField>
+    </band></summary>
+</jasperReport>

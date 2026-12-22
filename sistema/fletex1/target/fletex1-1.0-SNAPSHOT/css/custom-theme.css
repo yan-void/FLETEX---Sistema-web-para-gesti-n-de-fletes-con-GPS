@@ -1,0 +1,468 @@
+/* ==============================================
+   FLETEX - Tema Personalizado
+   Colores: Gris oscuro (#1a1a1a), Gris claro (#f5f5f5), Ámbar (#ffc107)
+   ============================================== */
+
+:root {
+  --dark-bg: #1a1a1a;
+  --dark-secondary: #2d2d2d;
+  --dark-tertiary: #363636;
+  --light-bg: #f5f5f5;
+  --light-secondary: #ffffff;
+  --light-border: #e8e8e8;
+  --amber-primary: #ffc107;
+  --amber-dark: #e5a800;
+  --amber-light: #ffdb4d;
+  --amber-glow: rgba(255, 193, 7, 0.15);
+  --text-dark: #1a1a1a;
+  --text-light: #f5f5f5;
+  --text-muted: #888888;
+}
+
+/* ==============================================
+   SIDEBAR - Personalización
+   ============================================== */
+.main-sidebar {
+  background: linear-gradient(180deg, var(--dark-bg) 0%, var(--dark-secondary) 100%) !important;
+  border-right: 1px solid var(--dark-tertiary) !important;
+}
+
+.brand-link {
+  background-color: var(--dark-bg) !important;
+  border-bottom: 1px solid var(--dark-tertiary) !important;
+  transition: all 0.3s ease;
+}
+
+.brand-link:hover {
+  background-color: var(--dark-secondary) !important;
+}
+
+.brand-text {
+  color: var(--amber-primary) !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.5px;
+}
+
+/* Sidebar User Panel */
+.user-panel {
+  border-bottom: 1px solid var(--dark-tertiary) !important;
+}
+
+.user-panel .info a {
+  color: var(--text-light) !important;
+  transition: color 0.3s ease;
+}
+
+.user-panel .info a:hover {
+  color: var(--amber-primary) !important;
+}
+
+/* Sidebar Navigation */
+.nav-sidebar .nav-link {
+  color: var(--text-light) !important;
+  transition: all 0.3s ease;
+  border-left: 3px solid transparent;
+  margin: 2px 8px;
+  border-radius: 4px;
+}
+
+.nav-sidebar .nav-link:hover {
+  background-color: var(--dark-tertiary) !important;
+  color: var(--amber-primary) !important;
+  border-left-color: var(--amber-primary);
+  transform: translateX(5px);
+}
+
+.nav-sidebar .nav-link.active {
+  background-color: var(--amber-glow) !important;
+  color: var(--amber-primary) !important;
+  border-left-color: var(--amber-primary);
+  font-weight: 600;
+}
+
+.nav-sidebar .nav-icon {
+  color: var(--amber-primary) !important;
+  opacity: 0.7;
+  transition: all 0.3s ease;
+}
+
+.nav-link:hover .nav-icon {
+  opacity: 1;
+  transform: scale(1.1);
+}
+
+/* Treeview menu */
+.nav-treeview .nav-link {
+  padding-left: 35px !important;
+  color: var(--text-muted) !important;
+  font-size: 0.9rem;
+}
+
+.nav-treeview .nav-link:hover {
+  color: var(--amber-primary) !important;
+  background-color: rgba(255, 255, 255, 0.05) !important;
+}
+
+.nav-treeview .nav-link.active {
+  color: var(--amber-primary) !important;
+  background-color: var(--amber-glow) !important;
+}
+
+/* ==============================================
+   NAVBAR - Personalización
+   ============================================== */
+.main-header {
+  background: var(--light-secondary) !important;
+  border-bottom: 2px solid var(--amber-primary) !important;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+.main-header .navbar-nav .nav-link {
+  color: var(--text-dark) !important;
+  transition: all 0.3s ease;
+}
+
+.main-header .navbar-nav .nav-link:hover {
+  color: var(--amber-dark) !important;
+  background-color: var(--light-bg);
+  border-radius: 4px;
+}
+
+.navbar-white {
+  background-color: var(--light-secondary) !important;
+}
+
+/* ==============================================
+   CONTENT WRAPPER - Fondo
+   ============================================== */
+.content-wrapper {
+  background-color: var(--light-bg) !important;
+}
+
+/* ==============================================
+   CARDS Y BOXES
+   ============================================== */
+.card {
+  border: 1px solid var(--light-border);
+  border-radius: 8px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+  transition: all 0.3s ease;
+}
+
+.card:hover {
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+  transform: translateY(-2px);
+}
+
+.card-header {
+  background: linear-gradient(135deg, var(--dark-secondary) 0%, var(--dark-tertiary) 100%);
+  color: var(--amber-primary);
+  border-bottom: 2px solid var(--amber-primary);
+  font-weight: 600;
+}
+
+/* Small Boxes */
+.small-box {
+  border-radius: 8px;
+  overflow: hidden;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
+
+.small-box:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+}
+
+.small-box .icon {
+  opacity: 0.2;
+  transition: all 0.3s ease;
+}
+
+.small-box:hover .icon {
+  opacity: 0.3;
+  transform: scale(1.2) rotate(5deg);
+}
+
+.small-box-footer {
+  background-color: rgba(0, 0, 0, 0.1) !important;
+  transition: all 0.3s ease;
+}
+
+.small-box-footer:hover {
+  background-color: rgba(0, 0, 0, 0.2) !important;
+  color: var(--light-secondary) !important;
+}
+
+/* Override Bootstrap colors for small boxes */
+.bg-info {
+  background: linear-gradient(135deg, var(--dark-bg) 0%, #4a4a4a 100%) !important;
+}
+
+.bg-success {
+  background: linear-gradient(135deg, #2d2d2d 0%, var(--amber-dark) 100%) !important;
+}
+
+.bg-warning {
+  background: linear-gradient(135deg, var(--amber-primary) 0%, var(--amber-dark) 100%) !important;
+  color: var(--text-dark) !important;
+}
+
+.bg-warning .small-box-footer {
+  color: var(--text-dark) !important;
+}
+
+.bg-danger {
+  background: linear-gradient(135deg, #363636 0%, var(--dark-bg) 100%) !important;
+}
+
+/* ==============================================
+   TABLES - Personalización
+   ============================================== */
+.table {
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.table thead th {
+  background: var(--dark-secondary);
+  color: var(--amber-primary);
+  border-bottom: 2px solid var(--amber-primary);
+  font-weight: 600;
+  text-transform: uppercase;
+  font-size: 0.85rem;
+  letter-spacing: 0.5px;
+}
+
+.table tbody tr {
+  transition: all 0.3s ease;
+}
+
+.table tbody tr:hover {
+  background-color: var(--amber-glow);
+  transform: scale(1.01);
+}
+
+.table-striped tbody tr:nth-of-type(odd) {
+  background-color: rgba(0, 0, 0, 0.02);
+}
+
+/* DataTables */
+.dataTables_wrapper .dataTables_length,
+.dataTables_wrapper .dataTables_filter {
+  margin-bottom: 15px;
+}
+
+.dataTables_wrapper .dataTables_filter input {
+  border: 1px solid var(--light-border);
+  border-radius: 4px;
+  padding: 8px 12px;
+  transition: all 0.3s ease;
+}
+
+.dataTables_wrapper .dataTables_filter input:focus {
+  border-color: var(--amber-primary);
+  box-shadow: 0 0 0 0.2rem var(--amber-glow);
+}
+
+/* ==============================================
+   BUTTONS - Personalización
+   ============================================== */
+.btn {
+  border-radius: 4px;
+  font-weight: 500;
+  transition: all 0.3s ease;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-size: 0.85rem;
+}
+
+.btn-primary {
+  background: var(--amber-primary);
+  border-color: var(--amber-primary);
+  color: var(--text-dark);
+}
+
+.btn-primary:hover {
+  background: var(--amber-dark);
+  border-color: var(--amber-dark);
+  color: var(--text-dark);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 15px rgba(255, 193, 7, 0.3);
+}
+
+.btn-dark {
+  background: var(--dark-bg);
+  border-color: var(--dark-bg);
+}
+
+.btn-dark:hover {
+  background: var(--dark-secondary);
+  border-color: var(--dark-secondary);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+}
+
+.btn-outline-amber {
+  color: var(--amber-dark);
+  border-color: var(--amber-primary);
+  background: transparent;
+}
+
+.btn-outline-amber:hover {
+  background: var(--amber-primary);
+  color: var(--text-dark);
+}
+
+/* ==============================================
+   FORMS - Personalización
+   ============================================== */
+.form-control {
+  border: 1px solid var(--light-border);
+  border-radius: 4px;
+  transition: all 0.3s ease;
+  padding: 10px 15px;
+}
+
+.form-control:focus {
+  border-color: var(--amber-primary);
+  box-shadow: 0 0 0 0.2rem var(--amber-glow);
+}
+
+.form-control:hover {
+  border-color: var(--amber-dark);
+}
+
+select.form-control {
+  cursor: pointer;
+}
+
+/* ==============================================
+   BREADCRUMB - Personalización
+   ============================================== */
+.breadcrumb {
+  background-color: var(--light-secondary);
+  border-radius: 4px;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+}
+
+.breadcrumb-item a {
+  color: var(--amber-dark);
+}
+
+.breadcrumb-item.active {
+  color: var(--text-muted);
+}
+
+/* ==============================================
+   ALERTS Y NOTIFICACIONES
+   ============================================== */
+.alert {
+  border-radius: 6px;
+  border-left: 4px solid;
+}
+
+.alert-success {
+  background: #198754 !important;
+  border-color: #157347 !important;
+  border-left-color: #0f5132 !important;
+  color: #ffffff !important;
+}
+
+.alert-success .close,
+.alert-success a,
+.alert-success strong,
+.alert-success i {
+  color: #ffffff !important;
+}
+
+/* ==============================================
+   FOOTER - Personalización
+   ============================================== */
+.main-footer {
+  background: var(--dark-bg) !important;
+  color: var(--text-light) !important;
+  border-top: 2px solid var(--amber-primary) !important;
+}
+
+.main-footer a {
+  color: var(--amber-primary) !important;
+  transition: color 0.3s ease;
+}
+
+.main-footer a:hover {
+  color: var(--amber-light) !important;
+  text-decoration: none;
+}
+
+/* ==============================================
+   UTILIDADES Y ANIMACIONES
+   ============================================== */
+/* Scrollbar personalizada */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--light-bg);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--dark-tertiary);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--amber-primary);
+}
+
+/* Badge personalizado */
+.badge-amber {
+  background-color: var(--amber-primary);
+  color: var(--text-dark);
+}
+
+/* Loading spinner color */
+.spinner-border {
+  color: var(--amber-primary) !important;
+}
+
+/* ==============================================
+   RESPONSIVE
+   ============================================== */
+@media (max-width: 768px) {
+  .small-box {
+    margin-bottom: 15px;
+  }
+  
+  .main-sidebar {
+    background: var(--dark-bg) !important;
+  }
+}
+
+/* ===== ESTILOS PARA EL MARCADOR DEL VEHÍCULO ===== */
+.vehiculo-marker i {
+    filter: drop-shadow(0 0 8px rgba(212, 154, 42, 0.6));
+    transition: filter 0.5s ease, opacity 0.5s ease;
+}
+
+/* Animación de pulsación */
+@keyframes pulse-circle {
+    0% {
+        opacity: 0.3;
+        transform: scale(1);
+    }
+    50% {
+        opacity: 0.6;
+        transform: scale(1.5);
+    }
+    100% {
+        opacity: 0.3;
+        transform: scale(1);
+    }
+}
+
+.pulsating-circle {
+    animation: pulse-circle 1.5s ease-in-out infinite;
+}
+
